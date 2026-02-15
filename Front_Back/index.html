@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tienda AWOS</title>
+    
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        .stock-bajo { color: red; font-weight: bold; }
+        .resaltado { background-color: yellow; font-weight: bold; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #aaa; padding: 8px; text-align: left; }
+    </style>
+</head>
+<body>
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        function App() {
+            //Variables useState
+            const [busqueda, setBusqueda] = useState(""); 
+            const [productos, setProductos] = useState([]);
+            const [mensaje, setMensaje] = useState("");
+
+            //Debounce
+            useEffect(() => {
+                const timer = setTimeout(() => {
+                    if (busqueda) {
+                        buscarDatos(busqueda);
+                    } else {
+                        setProductos([]);
+                        setMensaje("");
+                    }
+                }, 500);
+
+                return () => clearTimeout(timer);
+            }, [busqueda]);
+
+            const buscarDatos = async (termino) => {
+                try {
+                    setMensaje("Buscando..."); 
+                    const respuesta = await fetch(`http://localhost:4000/api/productos/search?q=${termino}`);
+                    const datos = await respuesta.json();
+                    
+                    if (datos.length > 0) {
+                        setProductos(datos);
+                        setMensaje("");
+                    } else {
+                        setProductos([]);
+                        setMensaje("No encontramos productos con ese nombre.");
+                    }
+                } catch (error) {
+                    console.error(error);
+                    setMensaje("Error de conexión con el servidor.");
+                }
+            };
+
+            //resaltar texto
+            const resaltar = (texto, busqueda) => {
+                if (!busqueda) return texto;
+                const partes = texto.split(new RegExp(`(${busqueda})`, 'gi'));
+                return partes.map((parte, i) => 
+                    parte.toLowerCase() === busqueda.toLowerCase() ? 
+                    <span key={i} className="resaltado">{parte}</span> : parte
+                );
+            };
+
+            return (
+                <div>
+                    <h1>Catálogo de Productos</h1>
+                    
+                    {/* INPUT DE BÚSQUEDA */}
+                    <div>
+                        <input 
+                            type="text" 
+                            placeholder="Escribe para buscar..." 
+                            value={busqueda}
+                            onChange={(e) => setBusqueda(e.target.value)}
+                            style={{ padding: '8px', width: '250px' }}
+                        />
+                        <button onClick={() => setBusqueda("")} style={{ marginLeft: '5px' }}>
+                            Limpiar búsqueda
+                        </button>
+                    </div>
+
+                    <p>{mensaje}</p>
+
+                    {/* TABLA DE RESULTADOS */}
+                    {productos.length > 0 && (
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>NOMBRE</th>
+                                    <th>DESCRIPCION</th>
+                                    <th>PRECIO</th>
+                                    <th>STOCK</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {productos.map(prod => (
+                                    <tr key={prod.id}>
+                                        <td>{resaltar(prod.nombre, busqueda)}</td>
+                                        <td>{resaltar(prod.descripcion, busqueda)}</td>
+                                        <td>${prod.precio}</td>
+                                        <td>
+                                            <span className={prod.stock < 5 ? 'stock-bajo' : ''}>
+                                                {prod.stock}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    )}
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
