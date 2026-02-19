@@ -106,4 +106,13 @@ const buscarCategorias = async (req, res) => {
     }
 };
 
-module.exports = { poblarTablas, buscarProductos, buscarCategorias };
+const getProductos = async (req, res) => {
+    try {
+        const response = await pool.query('SELECT * FROM productos ORDER BY id ASC');
+        res.status(200).json(response.rows);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
+module.exports = { poblarTablas, buscarProductos, buscarCategorias, getProductos };
