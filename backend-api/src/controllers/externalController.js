@@ -115,4 +115,19 @@ const getProductos = async (req, res) => {
     }
 };
 
-module.exports = { poblarTablas, buscarProductos, buscarCategorias, getProductos };
+const crearProducto = async (req, res) => {
+    const { nombre, precio, stock, descripcion, imagen_url, id_categoria } = req.body;
+    try { 
+        const query = `
+            INSERT INTO productos
+            (nombre, precio, stock, descripcion, imagen_url, id_categoria)
+            VALUES ($1, $2, $3, $4, $5, $6) RETURNING *
+        `;
+        const response = await pool.query(query, [nombre, precio, stock, descripcion, imagen_url, id_categoria]);
+        res.status(201).json(response.rows[0]);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
+module.exports = { poblarTablas, buscarProductos, buscarCategorias, getProductos, crearProducto };
