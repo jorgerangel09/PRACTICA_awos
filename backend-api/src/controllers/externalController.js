@@ -116,14 +116,14 @@ const getProductos = async (req, res) => {
 };
 
 const crearProducto = async (req, res) => {
-    const { nombre, precio, stock, descripcion, imagen_url, id_categoria } = req.body;
+    const { nombre, precio, stock, descripcion, imagen_url, id_categoria, youtube_id } = req.body;
     try { 
         const query = `
             INSERT INTO productos
-            (nombre, precio, stock, descripcion, imagen_url, id_categoria)
-            VALUES ($1, $2, $3, $4, $5, $6) RETURNING *
+            (nombre, precio, stock, descripcion, imagen_url, id_categoria, youtube_id)
+            VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *
         `;
-        const response = await pool.query(query, [nombre, precio, stock, descripcion, imagen_url, id_categoria]);
+        const response = await pool.query(query, [nombre, precio, stock, descripcion, imagen_url, id_categoria, youtube_id]);
         res.status(201).json(response.rows[0]);
     } catch (error) {
         res.status(500).json({ error: error.message });
