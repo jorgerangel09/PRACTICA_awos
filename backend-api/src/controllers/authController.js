@@ -1,6 +1,5 @@
 const pool = require('../config/db');
 const bcrypt = require('bcryptjs');
-
 const jwt = require('jsonwebtoken');
 
 const register = async (req, res) => {
@@ -46,7 +45,7 @@ const login = async (req, res) => {
 
         const payload = {
             id: usuario.id,
-            rol: usuario.rol,
+            role: usuario.role,
             email: usuario.email
         };
 
