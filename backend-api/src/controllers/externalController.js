@@ -5,7 +5,7 @@ const poblarTablas = async (request, response) => {
     try {
         console.log("Solicitando datos a FakeStoreApi..."); 
         // Fetch FakeStoreApi
-        const apiFetch = await fetch('http://fakestoreapi.com/products');
+        const apiFetch = await fetch('https://fakestoreapi.com/products');
         const products = await apiFetch.json();
 
         await client.query("BEGIN");
